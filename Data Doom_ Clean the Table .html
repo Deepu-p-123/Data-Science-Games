@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Doom: Clean the Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ec;--panel:#fff;--ink:#1c2420;--mut:#5b665f;--line:#cfd6cf;--accent:#1f6b45;--gold:#9a7a1c;--bad:#b3261e;--good:#1f7a4a;--badbg:#fde7e5;--goodbg:#e3f4ea;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1512;--panel:#18211c;--ink:#e8efe9;--mut:#9fb0a5;--line:#2c3a32;--accent:#4cc27f;--gold:#d8b64a;--bad:#ff8a80;--good:#6ee7a0;--badbg:#3a1d1b;--goodbg:#173626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1512;--panel:#18211c;--ink:#e8efe9;--mut:#9fb0a5;--line:#2c3a32;--accent:#4cc27f;--gold:#d8b64a;--bad:#ff8a80;--good:#6ee7a0;--badbg:#3a1d1b;--goodbg:#173626;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:Cinzel,Georgia,serif;margin:0}
+h1{font-size:clamp(26px,6vw,40px);font-weight:800;letter-spacing:.04em}
+.sub{color:var(--mut);margin:4px 0 16px}
+.heroes{display:flex;gap:8px;margin:12px 0 18px}
+.slot{flex:1;min-width:0;border:2px dashed var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mut)}
+.slot b{display:block;font-size:26px;line-height:1.2}
+.slot.on{border:2px solid var(--gold);color:var(--ink);background:var(--panel)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:20px;margin-bottom:6px}
+.fmt{background:var(--goodbg);color:var(--ink);border-left:4px solid var(--accent);padding:10px 12px;border-radius:6px;font-size:15px;margin:10px 0}
+.fmt ul{margin:4px 0 0;padding-left:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{font-family:Cinzel,serif;font-size:13px;text-align:left;padding:6px;border-bottom:2px solid var(--gold)}
+td{padding:3px}
+td input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+td input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+td input.bad{border-color:var(--bad);background:var(--badbg)}
+td.x{width:44px}
+.del{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;cursor:pointer;padding:4px 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{font:600 16px "Source Sans 3",sans-serif;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:var(--accent);color:#fff}
+.btn.alt{background:none;border:1px solid var(--line);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.alt){color:#0b1410}}
+.msg{font-weight:600}.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.win{text-align:center}
+.win svg{width:min(260px,70%);height:auto;margin:8px auto}
+.login{max-width:420px;margin:24px auto;text-align:center}.login input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:12px 0;text-align:center}.login input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}#wname{font-size:28px;color:var(--gold);margin:4px 0 10px}
+.hide{display:none}
+.mask-face{transition:opacity 1.6s}
+@media (prefers-reduced-motion:reduce){.mask-face{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Data Doom</h1>
+<p class="sub">Doom has captured the heroes. Clean each table into the required format to free one. Free all five to face Doom.</p>
+<section id="login" class="panel login">
+  <h2>Enter the lair</h2>
+  <p>Type your name. It will be shown when you defeat Doom.</p>
+  <input id="pname" maxlength="30" placeholder="Your name" autocomplete="off" aria-label="Your name">
+  <div><button class="btn" id="start">Start game</button></div>
+  <p class="msg bad" id="lmsg" role="status"></p>
+</section>
+<div class="heroes hide" id="heroes" aria-label="Heroes rescued"></div>
+
+<section id="game" class="hide">
+  <div class="panel">
+    <h2 id="ltitle"></h2>
+    <div class="fmt" id="rules"></div>
+    <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    <div class="row">
+      <button class="btn" id="check">Check table</button>
+      <button class="btn alt" id="reset">Reset level</button>
+      <span class="msg" id="msg" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="panel hide" id="rescue">
+    <h2 id="rtitle"></h2>
+    <p id="rtext"></p>
+    <button class="btn" id="next">Next level</button>
+  </div>
+</section>
+
+<section id="final" class="panel win hide">
+  <h2>The mask comes off</h2>
+  <svg viewBox="0 0 200 220" role="img" aria-label="Doom's mask lifting to reveal the word Winner">
+    <rect x="30" y="60" width="140" height="150" rx="20" fill="#1f6b45"/>
+    <path d="M20 215 Q100 30 180 215Z" fill="#2a8a58"/>
+    <g class="mask-face" id="mask"><rect x="55" y="70" width="90" height="110" rx="30" fill="#8d96a0"/>
+      <rect x="70" y="105" width="22" height="9" rx="3" fill="#10161a"/><rect x="108" y="105" width="22" height="9" rx="3" fill="#10161a"/>
+      <rect x="92" y="130" width="16" height="22" rx="3" fill="#6f7983"/><rect x="82" y="162" width="36" height="5" rx="2" fill="#10161a"/></g>
+    <text x="100" y="135" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="26" fill="#d8b64a">WINNER</text>
+  </svg>
+  <h2 id="wname"></h2>
+  <p id="wintext"></p>
+  <button class="btn" id="again">Play again</button>
+</section>
+</main>
+
+<script>
+const COLS=["Name","City","Age","Joined","Score"];
+const R=s=>s.split("|");
+const FMT="Name and City in Title Case, no extra spaces. ";
+const LV=[
+{t:"Level 1: Spaces and capitals",hero:["Iron Man","🤖"],
+ rules:[FMT.trim(),"Age and Score are plain numbers.","Joined is written as YYYY-MM-DD (already correct here)."],
+ messy:["  aarav nair |KOCHI|21|2024-01-05|78","meera das|kollam |22|2024-01-09|85","RAHUL MENON|Thrissur|20 |2024-02-11|69"," Anita  Joseph|kochi|23|2024-02-14|91","vishnu raj|KANNUR|21|2024-03-02| 74","Sneha pillai|Kollam|22|2024-03-08|88","ARJUN DAS|thrissur|24|2024-03-15|63","diya thomas |Kochi |20|2024-04-01|80"],
+ target:["Aarav Nair|Kochi|21|2024-01-05|78","Meera Das|Kollam|22|2024-01-09|85","Rahul Menon|Thrissur|20|2024-02-11|69","Anita Joseph|Kochi|23|2024-02-14|91","Vishnu Raj|Kannur|21|2024-03-02|74","Sneha Pillai|Kollam|22|2024-03-08|88","Arjun Das|Thrissur|24|2024-03-15|63","Diya Thomas|Kochi|20|2024-04-01|80"]},
+{t:"Level 2: Units and date formats",hero:["Captain America","🛡️"],
+ rules:[FMT.trim(),"Age is a plain number (remove “yrs”).","Joined changes from DD/MM/YYYY to YYYY-MM-DD."],
+ messy:["aarav nair|KOCHI|21 yrs|05/01/2024|78","MEERA DAS|Kollam|22 yrs|09/01/2024|85","rahul menon|thrissur|20|11/02/2024|69","Anita Joseph |kochi|23 yrs|14/02/2024|91","vishnu RAJ|Kannur|21|02/03/2024|74","sneha pillai|KOLLAM|22 yrs|08/03/2024|88","Arjun das|Thrissur|24|15/03/2024|63","DIYA THOMAS|kochi|20 yrs|01/04/2024|80"],
+ target:null},
+{t:"Level 3: Duplicates and missing names",hero:["Thor","⚡"],
+ rules:[FMT.trim(),"Age is a plain number. Joined is YYYY-MM-DD (input is DD/MM/YYYY).","Delete duplicate rows (keep one) and rows with no Name. Use the ✕ button. 8 rows should remain."],
+ messy:["aarav nair|KOCHI|21 yrs|05/01/2024|78","Meera Das|kollam|22|09/01/2024|85","|thrissur|20|11/02/2024|69","meera das|Kollam|22 yrs|09/01/2024|85","Rahul Menon|Thrissur|20|11/02/2024|69","ANITA JOSEPH|kochi|23|14/02/2024|91","vishnu raj|kannur|21 yrs|02/03/2024|74","Sneha Pillai|KOLLAM|22|08/03/2024|88","arjun das|Thrissur|24|15/03/2024|63","Diya Thomas|Kochi|20 yrs|01/04/2024|80"],
+ target:null},
+{t:"Level 4: A new table, new formats",hero:["Black Widow","🖤"],
+ rules:[FMT.trim(),"Age is a plain number (remove “y”).","Joined changes from “May 3, 2024” style to YYYY-MM-DD.","Score is a plain number (remove %)."],
+ messy:["neha iyer|KOCHI|22y|May 3, 2024|82%","KIRAN BABU|kollam|23y|May 10, 2024|77%","fathima nazar|Kannur |21y|May 17, 2024|90%","Joel george|THRISSUR|24y|Jun 2, 2024|66%","lakshmi  nair|kochi|20y|Jun 9, 2024|84%","ADIL RAHMAN|Kollam|22y|Jun 21, 2024|71%","hari krishnan|KANNUR|23y|Jul 4, 2024|95%","mia VARGHESE|thrissur|21y|Jul 12, 2024|58%"],
+ target:["Neha Iyer|Kochi|22|2024-05-03|82","Kiran Babu|Kollam|23|2024-05-10|77","Fathima Nazar|Kannur|21|2024-05-17|90","Joel George|Thrissur|24|2024-06-02|66","Lakshmi Nair|Kochi|20|2024-06-09|84","Adil Rahman|Kollam|22|2024-06-21|71","Hari Krishnan|Kannur|23|2024-07-04|95","Mia Varghese|Thrissur|21|2024-07-12|58"]},
+{t:"Level 5: Doom’s final mess",hero:["Spider-Man","🕸️"],
+ rules:[FMT.trim(),"Age is a number (remove “y” or “yrs”). Score is a number (remove % if present).","Joined changes from “4 Jul 2024” style to YYYY-MM-DD.","Delete duplicates and junk rows. Keep the remaining rows in the same order. 8 rows should remain."],
+ messy:["hari krishnan|KANNUR|23y|4 Jul 2024|95%","NEHA IYER|kochi|22y|3 May 2024|82%","kiran babu |Kollam|23 yrs|10 May 2024|77","neha iyer|Kochi|22y|3 May 2024|82%","N/A|?|?|?|?","fathima NAZAR|kannur|21y|17 May 2024|90%","JOEL GEORGE|thrissur|24y|2 Jun 2024|66%","lakshmi nair|KOCHI|20 yrs|9 Jun 2024|84%","adil  rahman|kollam|22y|21 Jun 2024|71%","mia varghese|Thrissur|21y|12 Jul 2024|58%"],
+ target:["Hari Krishnan|Kannur|23|2024-07-04|95","Neha Iyer|Kochi|22|2024-05-03|82","Kiran Babu|Kollam|23|2024-05-10|77","Fathima Nazar|Kannur|21|2024-05-17|90","Joel George|Thrissur|24|2024-06-02|66","Lakshmi Nair|Kochi|20|2024-06-09|84","Adil Rahman|Kollam|22|2024-06-21|71","Mia Varghese|Thrissur|21|2024-07-12|58"]}
+];
+LV[1].target=LV[0].target; LV[2].target=LV[0].target;
+
+let cur=0,rows=[];
+const $=id=>document.getElementById(id);
+
+function drawHeroes(){
+  $("heroes").innerHTML=LV.map((l,i)=>i<cur||(i===cur&&$("final").dataset.done)?
+    `<div class="slot on"><b>${l.hero[1]}</b>${l.hero[0]}</div>`:
+    `<div class="slot"><b>?</b>Captured</div>`).join("");
+}
+function render(){
+  $("ltitle").textContent=LV[cur].t;
+  $("rules").innerHTML="<strong>Target format</strong><ul>"+LV[cur].rules.map(r=>`<li>${r}</li>`).join("")+"</ul>";
+  $("head").innerHTML=COLS.map(c=>`<th>${c}</th>`).join("")+"<th></th>";
+  rows=LV[cur].messy.map(R);
+  draw(); $("msg").textContent=""; $("msg").className="msg";
+  $("rescue").classList.add("hide"); $("check").disabled=false; drawHeroes();
+}
+function draw(bad){
+  $("body").innerHTML=rows.map((r,i)=>"<tr>"+r.map((v,j)=>
+    `<td><input value="${v.replace(/"/g,"&quot;")}" data-r="${i}" data-c="${j}" aria-label="${COLS[j]}, row ${i+1}" class="${bad&&bad[i]&&bad[i][j]?'bad':''}"></td>`).join("")+
+    `<td class="x"><button class="del" data-d="${i}" aria-label="Delete row ${i+1}">✕</button></td></tr>`).join("");
+}
+$("body").addEventListener("input",e=>{const t=e.target;if(t.dataset.r!==undefined)rows[t.dataset.r][t.dataset.c]=t.value});
+$("body").addEventListener("click",e=>{const d=e.target.dataset.d;if(d!==undefined){rows.splice(+d,1);draw()}});
+$("reset").onclick=render;
+$("check").onclick=()=>{
+  const tg=LV[cur].target.map(R),m=$("msg");
+  if(rows.length!==tg.length){m.className="msg bad";m.textContent=`You have ${rows.length} rows but the final table needs ${tg.length}.`;return}
+  let wrong=0;const bad=rows.map((r,i)=>r.map((v,j)=>{const w=v.trim()!==tg[i][j];if(w)wrong++;return w}));
+  if(wrong){draw(bad);m.className="msg bad";m.textContent=`${wrong} cell${wrong>1?"s":""} still wrong (marked in red).`;return}
+  draw();$("check").disabled=true;m.className="msg good";m.textContent="Table is clean!";
+  const h=LV[cur].hero;$("rtitle").textContent=`${h[1]} ${h[0]} is free!`;
+  $("rtext").textContent=cur<4?"Doom is losing his grip. Ready for a messier table?":"All five heroes are free. Time to face Doom.";
+  $("next").textContent=cur<4?"Next level":"Face Doom";
+  $("rescue").classList.remove("hide");
+  cur++;drawHeroes();cur--;
+};
+$("next").onclick=()=>{
+  if(cur<4){cur++;render();window.scrollTo(0,0);return}
+  $("game").classList.add("hide");$("final").classList.remove("hide");$("final").dataset.done="1";
+  cur=4;drawHeroes();
+  const mk=$("mask");mk.style.opacity=1;setTimeout(()=>mk.style.opacity=0,400);
+  $("wname").textContent=player;
+  $("wintext").textContent="Doom’s mask falls away. You cleaned every table and freed all five heroes. Well done, "+player+"! You are the winner!";
+};
+$("again").onclick=()=>{cur=0;delete $("final").dataset.done;$("final").classList.add("hide");$("game").classList.add("hide");$("heroes").classList.add("hide");$("pname").value="";$("login").classList.remove("hide");$("pname").focus();render()};
+let player="";
+function begin(){
+  const n=$("pname").value.trim().replace(/\s+/g," ");
+  if(!n){$("lmsg").textContent="Please enter your name to start.";return}
+  player=n;$("lmsg").textContent="";
+  $("login").classList.add("hide");$("game").classList.remove("hide");$("heroes").classList.remove("hide");
+  render();
+}
+$("start").onclick=begin;
+$("pname").addEventListener("keydown",e=>{if(e.key==="Enter")begin()});
+render();
+</script>
+</body>
+</html>
