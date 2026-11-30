@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Doom: Clean the Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="stage">
+<aside class="side hide" id="left" aria-label="The hero trapped in glass"></aside>
+<main>
+<h1>Data Doom</h1>
+<p class="sub">Doom has captured the heroes. Clean each table into the required format to free one. Every hero lies fallen. Revive all six to face Doom.</p>
+<section id="login" class="intro" aria-label="Start screen">
+  <img class="bg" src="assets/intro/intro.jpg" data-base="assets/intro/intro" data-n="1" data-fb="assets/intro/_placeholder.png" alt="" onerror="imgFallback(this)">
+  <div class="shade"></div>
+  <div class="introbox">
+    <h1>Data Doom</h1>
+    <div class="panel login">
+      <h2>Enter the lair</h2>
+      <p>Type your name. It will be shown when you defeat Doom.</p>
+      <input id="pname" maxlength="30" placeholder="Your name" autocomplete="off" aria-label="Your name">
+      <div><button class="btn" id="start">Start game</button></div>
+      <p class="msg bad" id="lmsg" role="status"></p>
+    </div>
+  </div>
+</section>
+<div class="heroes hide" id="heroes" aria-label="Heroes to revive"></div>
+
+<section id="game" class="hide">
+  <div class="panel">
+    <h2 id="ltitle"></h2>
+    <div class="fallen" id="fallen"></div>
+    <div class="fmt" id="rules"></div>
+    <div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+    <div class="row">
+      <button class="btn" id="check">Check table</button>
+      <button class="btn alt" id="reset">Reset level</button>
+      <button class="btn alt" id="snd" aria-pressed="true">Sound: on</button>
+      <span class="msg" id="msg" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="panel hide" id="rescue">
+    <h2 id="rtitle"></h2>
+    <p id="rtext"></p>
+    <button class="btn" id="next">Next level</button>
+  </div>
+</section>
+
+<section id="final" class="panel win hide">
+  <h2>The mask comes off</h2>
+  <svg viewBox="0 0 200 220" role="img" aria-label="Doom's mask lifting to reveal the word Winner">
+    <rect x="30" y="60" width="140" height="150" rx="20" fill="#1f6b45"/>
+    <path d="M20 215 Q100 30 180 215Z" fill="#2a8a58"/>
+    <g class="mask-face" id="mask"><rect x="55" y="70" width="90" height="110" rx="30" fill="#8d96a0"/>
+      <rect x="70" y="105" width="22" height="9" rx="3" fill="#10161a"/><rect x="108" y="105" width="22" height="9" rx="3" fill="#10161a"/>
+      <rect x="92" y="130" width="16" height="22" rx="3" fill="#6f7983"/><rect x="82" y="162" width="36" height="5" rx="2" fill="#10161a"/></g>
+    <text x="100" y="135" text-anchor="middle" font-family="Cinzel,serif" font-weight="800" font-size="26" fill="#d8b64a">WINNER</text>
+  </svg>
+  <h2 id="wname"></h2>
+  <p id="wintext"></p>
+  <button class="btn" id="again">Play again</button>
+</section>
+</main>
+<aside class="side hide" id="right" aria-label="Doom"></aside>
+</div>
+<script src="js/logic.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
